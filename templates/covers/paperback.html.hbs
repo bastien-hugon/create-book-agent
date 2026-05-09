@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+  <meta charset="utf-8" />
+  <title>{{title}} — Paperback cover ({{dims.cover_w_in}}x{{dims.cover_h_in}}in)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family={{fontDisplayUrl}}&family={{fontBodyUrl}}&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: {{palette.primary}};
+      --secondary: {{palette.secondary}};
+      --accent: {{palette.accent}};
+      --bg: {{palette.bg}};
+      --fg: {{palette.fg}};
+      --display: "{{fonts.display}}", "Playfair Display", serif;
+      --body: "{{fonts.body}}", "Lora", serif;
+
+      --bleed-px: {{dims.bleed_px}}px;
+      --spine-w-px: {{dims.spine_w_px}}px;
+      --trim-w-px: {{dims.trim_w_px}}px;
+      --trim-h-px: {{dims.trim_h_px}}px;
+      --safe-px: {{dims.safe_px}}px;
+
+      /* Paperback uses tighter front padding because trim is smaller than full bleed */
+      --front-pad-x: 110px;
+      --front-pad-y: 130px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #2a2a2a;
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      width: {{dims.cover_w_px}}px;
+      height: {{dims.cover_h_px}}px;
+      position: relative;
+      color: var(--bg);
+      overflow: hidden;
+      background: var(--primary);
+    }
+
+    /* Visual guides for proofing — hidden in screenshot mode */
+    .guides { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+    .no-guides .guides { display: none; }
+    .guide-bleed {
+      position: absolute; inset: var(--bleed-px);
+      outline: 2px dashed rgba(255,0,0,.55);
+    }
+    .guide-spine-left, .guide-spine-right {
+      position: absolute; top: 0; bottom: 0; width: 1px;
+      outline: 1px dashed rgba(0,0,255,.55);
+    }
+    .guide-spine-left  { left: calc(var(--bleed-px) + var(--trim-w-px)); }
+    .guide-spine-right { left: calc(var(--bleed-px) + var(--trim-w-px) + var(--spine-w-px)); }
+    .guide-safe {
+      position: absolute;
+      top: calc(var(--bleed-px) + var(--safe-px));
+      bottom: calc(var(--bleed-px) + var(--safe-px));
+      left: calc(var(--bleed-px) + var(--safe-px));
+      right: calc(var(--bleed-px) + var(--safe-px));
+      outline: 1px dashed rgba(0,255,0,.45);
+    }
+
+    /* Three panels */
+    .panel { position: absolute; top: 0; bottom: 0; }
+
+    /* ---- BACK PANEL --------------------------------------------------- */
+    .back {
+      left: 0;
+      width: calc(var(--bleed-px) + var(--trim-w-px));
+      padding:
+        calc(var(--bleed-px) + var(--safe-px) + 50px)
+        calc(var(--bleed-px) + var(--safe-px) + 80px)
+        calc(var(--bleed-px) + var(--safe-px) + 50px)
+        calc(var(--bleed-px) + var(--safe-px) + 60px);
+      display: flex; flex-direction: column;
+      background:
+        radial-gradient(ellipse 100% 60% at 50% 0%,
+          color-mix(in srgb, var(--secondary) 50%, var(--primary)) 0%,
+          var(--primary) 70%);
+    }
+    .back-imprint {
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+      padding-left: 0.45em;
+    }
+    .back-imprint-rule {
+      width: 60px; height: 1px;
+      background: color-mix(in srgb, var(--accent) 70%, transparent);
+      margin-bottom: 32px;
+    }
+    .back-hook {
+      font-family: var(--display);
+      font-weight: 700;
+      font-style: italic;
+      font-size: 38px;
+      line-height: 1.25;
+      color: var(--bg);
+      margin: 0 0 28px 0;
+      text-wrap: balance;
+    }
+    .blurb {
+      font-family: var(--body);
+      font-size: 22px;
+      line-height: 1.55;
+      color: color-mix(in srgb, var(--bg) 90%, transparent);
+      hyphens: auto;
+    }
+    .blurb p { margin: 0 0 0.9em 0; }
+    .back-bottom {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 32px;
+    }
+    .author-tag {
+      font-family: var(--display);
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-size: 22px;
+      padding-left: 0.25em;
+      max-width: 60%;
+    }
+    .barcode-zone {
+      width: 1.85in; height: 1.05in;
+      background: white; color: #555;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      font-family: ui-monospace, monospace;
+      letter-spacing: 0.05em;
+    }
+
+    /* ---- SPINE -------------------------------------------------------- */
+    .spine {
+      left: calc(var(--bleed-px) + var(--trim-w-px));
+      width: var(--spine-w-px);
+      background:
+        linear-gradient(180deg,
+          color-mix(in srgb, var(--primary) 90%, black) 0%,
+          var(--primary) 50%,
+          color-mix(in srgb, var(--primary) 90%, black) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .spine-content {
+      transform: rotate(90deg);
+      transform-origin: center;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      color: var(--bg);
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.04em;
+    }
+    .spine-content .author {
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 18px;
+      padding-left: 0.18em;
+    }
+    .spine-content .dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ---- FRONT PANEL -------------------------------------------------- */
+    .front {
+      left: calc(var(--bleed-px) + var(--trim-w-px) + var(--spine-w-px));
+      right: 0;
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 0%,
+          color-mix(in srgb, var(--secondary) 70%, var(--primary)) 0%,
+          var(--primary) 65%),
+        var(--primary);
+    }
+    .front::after {
+      content: "";
+      position: absolute;
+      top: calc(var(--bleed-px) + var(--safe-px));
+      bottom: calc(var(--bleed-px) + var(--safe-px));
+      left: var(--safe-px);
+      right: calc(var(--bleed-px) + var(--safe-px));
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      pointer-events: none;
+    }
+    .front-layout {
+      position: absolute;
+      top: calc(var(--bleed-px) + var(--safe-px) + var(--front-pad-y));
+      bottom: calc(var(--bleed-px) + var(--safe-px) + var(--front-pad-y));
+      left: calc(var(--safe-px) + var(--front-pad-x));
+      right: calc(var(--bleed-px) + var(--safe-px) + var(--front-pad-x));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      color: var(--bg);
+    }
+    .front-imprint {
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+      padding-left: 0.5em;
+    }
+    .front-imprint-rule {
+      width: 60px; height: 1px;
+      background: color-mix(in srgb, var(--accent) 70%, transparent);
+      margin-bottom: 36px;
+    }
+    .front-title-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      gap: 32px;
+    }
+    .front-title {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 86px;
+      line-height: 1.04;
+      letter-spacing: -0.01em;
+      color: var(--bg);
+      text-wrap: balance;
+      max-width: 96%;
+      hyphens: auto;
+    }
+    .front-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .front-accent-rule {
+      width: 70px; height: 2px;
+      background: var(--accent);
+    }
+    .front-subtitle {
+      font-family: var(--body);
+      font-style: italic;
+      font-size: 28px;
+      line-height: 1.35;
+      color: color-mix(in srgb, var(--bg) 88%, transparent);
+      max-width: 90%;
+      text-wrap: balance;
+      hyphens: auto;
+    }
+    .front-author-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .front-author-rule {
+      width: 50px; height: 1px;
+      background: color-mix(in srgb, var(--accent) 70%, transparent);
+    }
+    .front-author {
+      font-family: var(--display);
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      font-size: 30px;
+      color: var(--accent);
+      padding-left: 0.3em;
+    }
+
+    /* Toolbar (UI only) */
+    .toolbar {
+      position: fixed; bottom: 20px; right: 20px;
+      display: flex; gap: 8px;
+      z-index: 100;
+    }
+    .toolbar button {
+      padding: 10px 16px; background: white; color: black;
+      border: 0; border-radius: 8px; font-family: ui-sans-serif, system-ui;
+      font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.4);
+    }
+    @media print { .toolbar { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="stage no-guides" id="cover">
+    <!-- BACK -->
+    <div class="panel back">
+      <div class="back-imprint">{{label}}</div>
+      <div class="back-imprint-rule"></div>
+      {{#if backHook}}<p class="back-hook">{{backHook}}</p>{{/if}}
+      <div class="blurb">
+        {{#each blurbParagraphs}}<p>{{this}}</p>{{/each}}
+      </div>
+      <div class="back-bottom">
+        <div class="author-tag">{{author}}</div>
+        <div class="barcode-zone">ISBN : {{isbn}}</div>
+      </div>
+    </div>
+
+    <!-- SPINE -->
+    <div class="panel spine">
+      <div class="spine-content">
+        <span>{{title}}</span>
+        <span class="dot"></span>
+        <span class="author">{{author}}</span>
+      </div>
+    </div>
+
+    <!-- FRONT -->
+    <div class="panel front">
+      <div class="front-layout">
+        <div class="front-imprint">{{label}}</div>
+        <div class="front-imprint-rule"></div>
+
+        <div class="front-title-block">
+          <h1 class="front-title">{{title}}</h1>
+          <div class="front-accent-rule"></div>
+          {{#if subtitle}}<p class="front-subtitle">{{subtitle}}</p>{{/if}}
+        </div>
+
+        <div class="front-author-block">
+          <div class="front-author-rule"></div>
+          <div class="front-author">{{author}}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual guides (toggle) -->
+    <div class="guides">
+      <div class="guide-bleed"></div>
+      <div class="guide-spine-left"></div>
+      <div class="guide-spine-right"></div>
+      <div class="guide-safe"></div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button id="toggleGuides">Afficher/masquer les reperes</button>
+    <button id="exportBtn">Exporter en PNG</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    const cover = document.getElementById("cover");
+    document.getElementById("toggleGuides").addEventListener("click", () => {
+      cover.classList.toggle("no-guides");
+    });
+    document.getElementById("exportBtn").addEventListener("click", async () => {
+      const wasHidden = cover.classList.contains("no-guides");
+      cover.classList.add("no-guides");
+      const canvas = await html2canvas(cover, { backgroundColor: null, scale: 1, useCORS: true });
+      if (!wasHidden) cover.classList.remove("no-guides");
+      const a = document.createElement("a");
+      a.download = "paperback.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+  </script>
+</body>
+</html>

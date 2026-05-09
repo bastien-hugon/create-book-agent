@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# build outputs
+dist/
+build/
+.next/
+
+# generated book outputs (kept under collections/ except large binaries you may want to ignore)
+# uncomment to ignore generated PDFs/EPUBs/PNGs:
+# collections/**/output/
+# collections/**/covers/*.png
+
+# work-in-progress notes
+collections/**/*.notes
+collections/**/*.tmp
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# env
+.env
+.env.local
+.env.*.local
+
+# playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# tsbuild info
+*.tsbuildinfo

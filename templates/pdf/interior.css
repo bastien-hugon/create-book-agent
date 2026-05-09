@@ -1,0 +1,180 @@
+/* KDP paperback interior — print stylesheet.
+   Page size and margins are injected via CSS variables in the wrapper template.
+   See tools/md-to-pdf.ts for the rendering pipeline. */
+
+@page {
+  size: var(--trim-w) var(--trim-h);
+  margin: var(--mt) var(--mo) var(--mb) var(--mi);
+}
+@page :left {
+  margin: var(--mt) var(--mi) var(--mb) var(--mo);
+}
+
+html, body {
+  margin: 0; padding: 0;
+  font-family: "Lora", "Iowan Old Style", "Times New Roman", serif;
+  font-size: 11pt;
+  line-height: 1.45;
+  color: #111;
+  background: #fff;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern", "liga", "onum";
+}
+
+p {
+  margin: 0;
+  text-align: justify;
+  hyphens: auto;
+  text-indent: 1.2em;
+  orphans: 3;
+  widows: 3;
+}
+p + p { margin-top: 0; }
+p:first-of-type, h1 + p, h2 + p, h3 + p { text-indent: 0; }
+
+h1 {
+  font-family: "Playfair Display", "Georgia", serif;
+  font-weight: 800;
+  font-size: 22pt;
+  line-height: 1.15;
+  margin: 0 0 1.5em 0;
+  text-align: center;
+  page-break-before: always;
+  page-break-after: avoid;
+}
+h1::before {
+  content: "";
+  display: block;
+  width: 80px; height: 2px;
+  background: #999;
+  margin: 0 auto 1.5em auto;
+}
+h2 {
+  font-family: "Playfair Display", "Georgia", serif;
+  font-weight: 700;
+  font-size: 14pt;
+  margin: 1.6em 0 0.4em 0;
+  page-break-after: avoid;
+}
+h3 {
+  font-family: "Lora", "Georgia", serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 12pt;
+  margin: 1.2em 0 0.4em 0;
+  page-break-after: avoid;
+}
+
+blockquote {
+  margin: 1em 1.2em;
+  font-style: italic;
+  border-left: 2px solid #999;
+  padding-left: 1em;
+}
+
+ul, ol {
+  margin: 0.4em 0 0.8em 1.2em;
+  padding: 0;
+}
+li { margin: 0.2em 0; }
+li p { text-indent: 0; }
+
+hr {
+  border: 0; height: 0;
+  text-align: center;
+  margin: 1.5em 0;
+}
+hr::after {
+  content: "* * *";
+  letter-spacing: 0.6em;
+  color: #777;
+}
+
+.chapter {
+  page-break-before: always;
+}
+.frontmatter, .backmatter {
+  page-break-before: always;
+}
+
+/* Dedicated title page */
+.title-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  page-break-after: always;
+  page-break-before: avoid;
+}
+.title-page__title {
+  font-family: "Playfair Display", "Georgia", serif;
+  font-weight: 800;
+  font-size: 28pt;
+  line-height: 1.15;
+  margin: 0 0 1em 0;
+  page-break-before: avoid;
+  text-align: center;
+}
+.title-page__title::before { content: none; }
+.title-page__subtitle {
+  font-family: "Lora", "Georgia", serif;
+  font-style: italic;
+  font-size: 13pt;
+  line-height: 1.4;
+  color: #444;
+  max-width: 80%;
+  margin: 0 auto 3em auto;
+  text-align: center;
+  text-indent: 0;
+}
+.title-page__author {
+  font-family: "Lora", "Georgia", serif;
+  font-size: 12pt;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #222;
+  margin: 0;
+  text-align: center;
+  text-indent: 0;
+}
+
+/* TOC: own page, with page break after the list */
+h2#sommaire {
+  page-break-before: always;
+  text-align: center;
+  margin-top: 1em;
+}
+h2#sommaire + ol,
+h2#sommaire + ul {
+  page-break-after: always;
+}
+
+/* First chapter / introduction starts on a new page after the TOC.
+   Pandoc gives `## Introduction` the id "introduction"; force a page break there as a safety net. */
+h2#introduction {
+  page-break-before: always;
+}
+
+/* Dropcap on first paragraph of each chapter */
+h1 + p::first-letter {
+  font-family: "Playfair Display", "Georgia", serif;
+  font-size: 3.4em;
+  float: left;
+  line-height: 0.85;
+  padding: 0.05em 0.08em 0 0;
+  font-weight: 800;
+}
+
+/* Header / footer via CSS Paged Media (Chromium supports basic running headers) */
+@page {
+  @top-left { content: ""; font-family: "Lora", serif; font-size: 9pt; color: #888; }
+  @top-right { content: ""; }
+  @bottom-center {
+    content: counter(page);
+    font-family: "Lora", serif;
+    font-size: 9pt;
+    color: #555;
+  }
+}

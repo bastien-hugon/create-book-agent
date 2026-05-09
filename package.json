@@ -1,0 +1,39 @@
+{
+  "name": "create-book-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Industrialise la creation de livres Amazon KDP poche + Kindle via Claude Code.",
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "kdp:cover": "tsx tools/kdp-cover-calculator.ts",
+    "check:book": "tsx tools/check-book.ts",
+    "render:cover": "tsx tools/render-cover.ts",
+    "html2png": "tsx tools/html-to-png.ts",
+    "cover2pdf": "tsx tools/cover-pdf.ts",
+    "md2pdf": "tsx tools/md-to-pdf.ts",
+    "md2epub": "tsx tools/md-to-epub.ts",
+    "dev:web": "npm --workspace web run dev",
+    "build:web": "npm --workspace web run build",
+    "doctor": "tsx tools/doctor.ts",
+    "playwright:install": "playwright install chromium"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "handlebars": "^4.7.8",
+    "pdf-lib": "^1.17.1",
+    "playwright": "^1.49.1",
+    "yaml": "^2.6.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

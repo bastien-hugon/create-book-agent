@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+  <meta charset="utf-8" />
+  <title>{{title}} — Kindle cover</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family={{fontDisplayUrl}}&family={{fontBodyUrl}}&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: {{palette.primary}};
+      --secondary: {{palette.secondary}};
+      --accent: {{palette.accent}};
+      --bg: {{palette.bg}};
+      --fg: {{palette.fg}};
+      --display: "{{fonts.display}}", "Playfair Display", serif;
+      --body: "{{fonts.body}}", "Lora", serif;
+
+      --w: {{dims.width_px}}px;
+      --h: {{dims.height_px}}px;
+
+      /* Spacing scale */
+      --pad-x: 130px;
+      --pad-y: 160px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #1f1f1f;
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      width: var(--w);
+      height: var(--h);
+      position: relative;
+      color: var(--bg);
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 0%,
+          color-mix(in srgb, var(--secondary) 70%, var(--primary)) 0%,
+          var(--primary) 65%),
+        var(--primary);
+    }
+
+    /* Subtle grain / vignette */
+    .stage::before {
+      content: "";
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 100%,
+          color-mix(in srgb, var(--primary) 90%, black) 0%,
+          transparent 55%);
+      pointer-events: none;
+    }
+
+    /* Outer accent rule frame (very thin, premium look) */
+    .stage::after {
+      content: "";
+      position: absolute;
+      top: 70px; left: 70px; right: 70px; bottom: 70px;
+      border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+      pointer-events: none;
+    }
+
+    .layout {
+      position: absolute;
+      inset: var(--pad-y) var(--pad-x);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .imprint {
+      font-family: var(--body);
+      font-weight: 700;
+      font-size: 32px;
+      letter-spacing: 0.55em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      padding-left: 0.55em; /* compensate letter-spacing visual offset */
+    }
+
+    .imprint-rule {
+      width: 80px;
+      height: 1px;
+      background: color-mix(in srgb, var(--accent) 70%, transparent);
+      margin-bottom: 56px;
+    }
+
+    .title-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      gap: 50px;
+    }
+
+    .title {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 130px;
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      color: var(--bg);
+      text-wrap: balance;
+      max-width: 95%;
+      hyphens: auto;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .accent-rule {
+      width: 90px;
+      height: 3px;
+      background: var(--accent);
+    }
+
+    .subtitle {
+      font-family: var(--body);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 44px;
+      line-height: 1.35;
+      color: color-mix(in srgb, var(--bg) 88%, transparent);
+      max-width: 88%;
+      text-wrap: balance;
+      hyphens: auto;
+    }
+
+    .author-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .author-rule {
+      width: 60px;
+      height: 1px;
+      background: color-mix(in srgb, var(--accent) 70%, transparent);
+    }
+
+    .author {
+      font-family: var(--display);
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      font-size: 44px;
+      color: var(--accent);
+      padding-left: 0.32em;
+    }
+
+    .export-btn {
+      position: fixed; bottom: 20px; right: 20px;
+      padding: 12px 18px; background: white; color: black;
+      border: 0; border-radius: 8px; font-family: ui-sans-serif, system-ui;
+      font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.4);
+      z-index: 100;
+    }
+    @media print { .export-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="stage" id="cover">
+    <div class="layout">
+      <div class="imprint">{{label}}</div>
+      <div class="imprint-rule"></div>
+
+      <div class="title-block">
+        <h1 class="title">{{title}}</h1>
+        <div class="accent-rule"></div>
+        {{#if subtitle}}<p class="subtitle">{{subtitle}}</p>{{/if}}
+      </div>
+
+      <div class="author-block">
+        <div class="author-rule"></div>
+        <div class="author">{{author}}</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="export-btn" id="exportBtn">Exporter en PNG</button>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    document.getElementById("exportBtn").addEventListener("click", async () => {
+      const node = document.getElementById("cover");
+      const canvas = await html2canvas(node, { backgroundColor: null, scale: 1, useCORS: true });
+      const a = document.createElement("a");
+      a.download = "kindle.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+/* EPUB stylesheet (Kindle-friendly).
+   Pandoc embeds this via --css. Keep selectors simple and avoid features
+   not supported by older e-ink Kindles. */
+
+body {
+  font-family: serif;
+  line-height: 1.5;
+  margin: 1em;
+}
+
+h1 {
+  font-weight: bold;
+  font-size: 1.6em;
+  text-align: center;
+  margin: 2em 0 1em 0;
+  page-break-before: always;
+}
+h1:first-of-type { page-break-before: avoid; }
+
+h2 {
+  font-weight: bold;
+  font-size: 1.2em;
+  margin: 1.2em 0 0.4em 0;
+}
+h3 {
+  font-weight: bold;
+  font-style: italic;
+  font-size: 1.05em;
+  margin: 1em 0 0.3em 0;
+}
+
+p {
+  margin: 0;
+  text-indent: 1.2em;
+  text-align: justify;
+}
+p + p { margin-top: 0; }
+h1 + p, h2 + p, h3 + p, blockquote + p { text-indent: 0; }
+
+blockquote {
+  margin: 1em 1.5em;
+  font-style: italic;
+}
+
+hr {
+  border: 0;
+  text-align: center;
+  margin: 1.2em 0;
+}
+hr::after {
+  content: "* * *";
+  letter-spacing: 0.4em;
+}
